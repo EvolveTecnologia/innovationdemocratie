@@ -2,196 +2,273 @@ import sharp from 'sharp';
 import fs from 'fs';
 import path from 'path';
 
-async function generateOgImages() {
-  const publicDir = path.resolve('public');
-  if (!fs.existsSync(publicDir)) {
-    fs.mkdirSync(publicDir, { recursive: true });
-  }
+const WIDTH = 1200;
+const HEIGHT = 630;
+const SQUARE_SIZE = 800;
 
-  // Exact reproduction of the user's uploaded logoog.png in SVG:
-  // Clean white background, 3 interlocking gradient rings, bold CERCLE HUB. and CONNECTER • PARTAGER • GRANDIR
-  const generateLogoSvg = (width, height, isLandscape = false) => {
-    // If landscape (1200x630), place the logo centered
-    return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <!-- Gradients matching the logoog.png image -->
-        <linearGradient id="ringTeal" x1="20%" y1="0%" x2="80%" y2="100%">
-          <stop offset="0%" stop-color="#2DD4BF" />
-          <stop offset="40%" stop-color="#0E98A8" />
-          <stop offset="100%" stop-color="#0A7A94" />
-        </linearGradient>
+async function buildLandscapeCard(bgPath, logoPath) {
+  const background = await sharp(bgPath)
+    .resize(WIDTH, HEIGHT, { fit: 'cover', position: 'right' })
+    .modulate({ brightness: 0.96, saturation: 1.04 })
+    .toBuffer();
 
-        <linearGradient id="ringDeepBlue" x1="10%" y1="10%" x2="90%" y2="90%">
-          <stop offset="0%" stop-color="#0E98A8" />
-          <stop offset="50%" stop-color="#0A7A94" />
-          <stop offset="100%" stop-color="#064E5E" />
-        </linearGradient>
+  // Trim empty transparent margins so the logo sits flush with left typography
+  const trimmedLogoBuf = await sharp(logoPath)
+    .ensureAlpha()
+    .trim()
+    .toBuffer();
 
-        <linearGradient id="ringOrange" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FB923C" />
-          <stop offset="50%" stop-color="#F26522" />
-          <stop offset="100%" stop-color="#C2410C" />
-        </linearGradient>
+  const logoWidth = 468;
+  const logoResized = await sharp(trimmedLogoBuf)
+    .resize({ width: logoWidth, withoutEnlargement: false })
+    .toBuffer();
+  const logoMeta = await sharp(logoResized).metadata();
+  const logoHeight = logoMeta.height || 160;
 
-        <filter id="subtleShadow" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="4" stdDeviation="6" flood-opacity="0.08" flood-color="#000000" />
-        </filter>
-      </defs>
+  const leftPad = 68;
+  const logoTop = 104;
+  const dividerY = logoTop + logoHeight + 36;
+  const kickerY = dividerY + 38;
+  const line1Y = kickerY + 46;
+  const line2Y = line1Y + 40;
+  const line3Y = line2Y + 40;
+  const footerY = HEIGHT - 54;
 
-      <!-- Crisp Clean White Background as in user's logoog.png -->
-      <rect width="${width}" height="${height}" fill="#FFFFFF" />
+  // Smooth left-side dark scrim keeping the right-side subjects vivid and legible
+  const overlaySvg = Buffer.from(`<svg width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="leftScrim" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#111311" stop-opacity="0.97" />
+        <stop offset="36%" stop-color="#131613" stop-opacity="0.94" />
+        <stop offset="53%" stop-color="#141814" stop-opacity="0.80" />
+        <stop offset="70%" stop-color="#141814" stop-opacity="0.28" />
+        <stop offset="100%" stop-color="#141814" stop-opacity="0.06" />
+      </linearGradient>
+      <linearGradient id="bottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#111311" stop-opacity="0.0" />
+        <stop offset="75%" stop-color="#111311" stop-opacity="0.0" />
+        <stop offset="100%" stop-color="#111311" stop-opacity="0.58" />
+      </linearGradient>
+      <linearGradient id="topGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#111311" stop-opacity="0.32" />
+        <stop offset="22%" stop-color="#111311" stop-opacity="0.0" />
+      </linearGradient>
+    </defs>
 
-      <!-- Centered Content -->
-      <g transform="translate(${width / 2}, ${height / 2})">
-        <!-- Rings Emblem (scale 1.8) -->
-        <g transform="translate(0, -55) scale(1.65)" filter="url(#subtleShadow)">
-          <!-- Bottom Right Orange Ring -->
-          <circle cx="34" cy="28" r="42" fill="none" stroke="url(#ringOrange)" stroke-width="17" stroke-linecap="round" />
-          <!-- Top Teal Ring -->
-          <circle cx="0" cy="-32" r="42" fill="none" stroke="url(#ringTeal)" stroke-width="17" stroke-linecap="round" />
-          <!-- Bottom Left Deep Blue Ring -->
-          <circle cx="-34" cy="28" r="42" fill="none" stroke="url(#ringDeepBlue)" stroke-width="17" stroke-linecap="round" />
+    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#leftScrim)" />
+    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bottomFade)" />
+    <rect width="${WIDTH}" height="${HEIGHT}" fill="url(#topGlow)" />
 
-          <!-- Interlocking ring segment overlays -->
-          <path d="M -26 -5 A 42 42 0 0 1 10 -72" fill="none" stroke="url(#ringTeal)" stroke-width="17" stroke-linecap="round" />
-          <path d="M 46 -6 A 42 42 0 0 1 72 28" fill="none" stroke="url(#ringOrange)" stroke-width="17" stroke-linecap="round" />
-          <path d="M -14 58 A 42 42 0 0 1 -34 70" fill="none" stroke="url(#ringDeepBlue)" stroke-width="17" stroke-linecap="round" />
-          <path d="M -1 26 A 42 42 0 0 1 14 62" fill="none" stroke="url(#ringOrange)" stroke-width="17" stroke-linecap="round" />
-        </g>
+    <!-- Subtle vertical frame hairline on outer left -->
+    <rect x="0" y="0" width="8" height="${HEIGHT}" fill="#2E5B1A" />
 
-        <!-- Brand Text: CERCLE HUB. -->
-        <text x="0" y="125" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="64" letter-spacing="2">
-          <tspan fill="#0A7A94">CERCLE </tspan>
-          <tspan fill="#F26522">HUB.</tspan>
-        </text>
+    <!-- Accent divider below logo -->
+    <rect x="${leftPad}" y="${dividerY}" width="72" height="4" rx="2" fill="#F2D200" />
+    <rect x="${leftPad + 82}" y="${dividerY}" width="28" height="4" rx="2" fill="#E63928" />
 
-        <!-- Slogan: CONNECTER • PARTAGER • GRANDIR -->
-        <text x="0" y="170" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="19" fill="#0A7A94" letter-spacing="6">
-          CONNECTER  •  PARTAGER  •  GRANDIR
-        </text>
+    <!-- Editorial kicker -->
+    <text
+      x="${leftPad}"
+      y="${kickerY}"
+      font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+      font-size="16"
+      font-weight="700"
+      letter-spacing="2.6"
+      fill="#F2D200"
+    >RENOUVEAU DÉMOCRATIQUE EN AFRIQUE</text>
 
-        <!-- Subtle Amanitech RDC footer note -->
-        <text x="0" y="210" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="13" fill="#64748B" letter-spacing="1.5">
-          PLATEFORME PÉDAGOGIQUE &amp; LEADERSHIP • AMANITECH RDC
-        </text>
-      </g>
-    </svg>`;
-  };
+    <!-- Concise value proposition -->
+    <text
+      x="${leftPad}"
+      y="${line1Y}"
+      font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+      font-size="29"
+      font-weight="700"
+      fill="#FFFFFF"
+    >Recherche ouverte, formations</text>
+    <text
+      x="${leftPad}"
+      y="${line2Y}"
+      font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+      font-size="29"
+      font-weight="700"
+      fill="#FFFFFF"
+    >certifiantes, magazine et</text>
+    <text
+      x="${leftPad}"
+      y="${line3Y}"
+      font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+      font-size="29"
+      font-weight="700"
+      fill="#E6B878"
+    >laboratoires citoyens.</text>
 
-  // Square version (1000x1000) for WhatsApp square thumbnail previews
-  const generateSquareSvg = (size) => {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="ringTealSq" x1="20%" y1="0%" x2="80%" y2="100%">
-          <stop offset="0%" stop-color="#2DD4BF" />
-          <stop offset="40%" stop-color="#0E98A8" />
-          <stop offset="100%" stop-color="#0A7A94" />
-        </linearGradient>
+    <!-- Site URL footer row -->
+    <g transform="translate(${leftPad}, ${footerY})">
+      <circle cx="6" cy="-5" r="5" fill="#2E5B1A" stroke="#F2D200" stroke-width="1.5" />
+      <text
+        x="20"
+        y="1"
+        font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+        font-size="19"
+        font-weight="700"
+        letter-spacing="0.4"
+        fill="#FFFFFF"
+      >innovationdemocratie.org</text>
+    </g>
 
-        <linearGradient id="ringDeepBlueSq" x1="10%" y1="10%" x2="90%" y2="90%">
-          <stop offset="0%" stop-color="#0E98A8" />
-          <stop offset="50%" stop-color="#0A7A94" />
-          <stop offset="100%" stop-color="#064E5E" />
-        </linearGradient>
+    <!-- Official IFD bottom tricolor bar -->
+    <rect x="0" y="${HEIGHT - 8}" width="300" height="8" fill="#2E5B1A" />
+    <rect x="300" y="${HEIGHT - 8}" width="300" height="8" fill="#F2D200" />
+    <rect x="600" y="${HEIGHT - 8}" width="300" height="8" fill="#E63928" />
+    <rect x="900" y="${HEIGHT - 8}" width="300" height="8" fill="#B3781E" />
+  </svg>`);
 
-        <linearGradient id="ringOrangeSq" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FB923C" />
-          <stop offset="50%" stop-color="#F26522" />
-          <stop offset="100%" stop-color="#C2410C" />
-        </linearGradient>
-
-        <filter id="shadowSq" x="-10%" y="-10%" width="120%" height="120%">
-          <feDropShadow dx="0" dy="6" stdDeviation="8" flood-opacity="0.1" flood-color="#000000" />
-        </filter>
-      </defs>
-
-      <!-- Clean White Background -->
-      <rect width="${size}" height="${size}" fill="#FFFFFF" />
-
-      <!-- Center Elements -->
-      <g transform="translate(${size / 2}, ${size / 2})">
-        <!-- Rings Emblem -->
-        <g transform="translate(0, -90) scale(2.4)" filter="url(#shadowSq)">
-          <!-- Orange Ring -->
-          <circle cx="34" cy="28" r="42" fill="none" stroke="url(#ringOrangeSq)" stroke-width="17" stroke-linecap="round" />
-          <!-- Teal Ring -->
-          <circle cx="0" cy="-32" r="42" fill="none" stroke="url(#ringTealSq)" stroke-width="17" stroke-linecap="round" />
-          <!-- Deep Blue Ring -->
-          <circle cx="-34" cy="28" r="42" fill="none" stroke="url(#ringDeepBlueSq)" stroke-width="17" stroke-linecap="round" />
-
-          <!-- Overlaps -->
-          <path d="M -26 -5 A 42 42 0 0 1 10 -72" fill="none" stroke="url(#ringTealSq)" stroke-width="17" stroke-linecap="round" />
-          <path d="M 46 -6 A 42 42 0 0 1 72 28" fill="none" stroke="url(#ringOrangeSq)" stroke-width="17" stroke-linecap="round" />
-          <path d="M -14 58 A 42 42 0 0 1 -34 70" fill="none" stroke="url(#ringDeepBlueSq)" stroke-width="17" stroke-linecap="round" />
-          <path d="M -1 26 A 42 42 0 0 1 14 62" fill="none" stroke="url(#ringOrangeSq)" stroke-width="17" stroke-linecap="round" />
-        </g>
-
-        <!-- Brand Text -->
-        <text x="0" y="165" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="900" font-size="88" letter-spacing="3">
-          <tspan fill="#0A7A94">CERCLE </tspan>
-          <tspan fill="#F26522">HUB.</tspan>
-        </text>
-
-        <!-- Slogan -->
-        <text x="0" y="225" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="26" fill="#0A7A94" letter-spacing="8">
-          CONNECTER  •  PARTAGER  •  GRANDIR
-        </text>
-
-        <text x="0" y="280" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="18" fill="#64748B" letter-spacing="2">
-          FORMATION PROFESSIONNELLE &amp; LEADERSHIP EN RDC
-        </text>
-      </g>
-    </svg>`;
-  };
-
-  console.log('Generating OG social share images based on user uploaded logoog.png...');
-
-  const landscapeSvg = Buffer.from(generateLogoSvg(1200, 630, true));
-  const squareSvg = Buffer.from(generateSquareSvg(1000));
-
-  // 1. og-image.png (1200x630)
-  await sharp(landscapeSvg)
-    .png({ quality: 95, compressionLevel: 8 })
-    .toFile(path.join(publicDir, 'og-image.png'));
-  console.log('✔ public/og-image.png generated');
-
-  // 2. og-image.jpg (1200x630)
-  await sharp(landscapeSvg)
-    .jpeg({ quality: 95 })
-    .toFile(path.join(publicDir, 'og-image.jpg'));
-  console.log('✔ public/og-image.jpg generated');
-
-  // 3. logoog.png (exact user filename, 1000x1000 square)
-  await sharp(squareSvg)
-    .png({ quality: 95, compressionLevel: 8 })
-    .toFile(path.join(publicDir, 'logoog.png'));
-  console.log('✔ public/logoog.png generated');
-
-  // 4. logoog.jpg
-  await sharp(squareSvg)
-    .jpeg({ quality: 95 })
-    .toFile(path.join(publicDir, 'logoog.jpg'));
-  console.log('✔ public/logoog.jpg generated');
-
-  // 5. og-square.png (for WhatsApp small card support)
-  await sharp(squareSvg)
-    .resize(600, 600)
-    .png({ quality: 95 })
-    .toFile(path.join(publicDir, 'og-square.png'));
-  console.log('✔ public/og-square.png generated');
-
-  // Also copy to dist if dist exists
-  const distDir = path.resolve('dist');
-  if (fs.existsSync(distDir)) {
-    fs.copyFileSync(path.join(publicDir, 'og-image.png'), path.join(distDir, 'og-image.png'));
-    fs.copyFileSync(path.join(publicDir, 'og-image.jpg'), path.join(distDir, 'og-image.jpg'));
-    fs.copyFileSync(path.join(publicDir, 'logoog.png'), path.join(distDir, 'logoog.png'));
-    fs.copyFileSync(path.join(publicDir, 'logoog.jpg'), path.join(distDir, 'logoog.jpg'));
-    fs.copyFileSync(path.join(publicDir, 'og-square.png'), path.join(distDir, 'og-square.png'));
-    console.log('✔ Copied images to dist/');
-  }
-
-  console.log('All OG images generated successfully matching logoog.png!');
+  return sharp(background)
+    .composite([
+      { input: overlaySvg, top: 0, left: 0 },
+      { input: logoResized, top: logoTop, left: leftPad },
+    ]);
 }
 
-generateOgImages().catch(console.error);
+async function buildSquareCard(bgPath, logoPath) {
+  const background = await sharp(bgPath)
+    .resize(SQUARE_SIZE, SQUARE_SIZE, { fit: 'cover', position: 'center' })
+    .modulate({ brightness: 0.9, saturation: 1.02 })
+    .toBuffer();
+
+  const trimmedLogoBuf = await sharp(logoPath)
+    .ensureAlpha()
+    .trim()
+    .toBuffer();
+
+  const logoWidth = 560;
+  const logoResized = await sharp(trimmedLogoBuf)
+    .resize({ width: logoWidth, withoutEnlargement: false })
+    .toBuffer();
+  const logoMeta = await sharp(logoResized).metadata();
+  const logoHeight = logoMeta.height || 190;
+  const logoLeft = Math.round((SQUARE_SIZE - logoWidth) / 2);
+  const logoTop = Math.round((SQUARE_SIZE - logoHeight) / 2) - 48;
+
+  const overlaySvg = Buffer.from(`<svg width="${SQUARE_SIZE}" height="${SQUARE_SIZE}" viewBox="0 0 ${SQUARE_SIZE} ${SQUARE_SIZE}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="sqScrim" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#111311" stop-opacity="0.72" />
+        <stop offset="50%" stop-color="#111311" stop-opacity="0.82" />
+        <stop offset="100%" stop-color="#111311" stop-opacity="0.94" />
+      </linearGradient>
+    </defs>
+
+    <rect width="${SQUARE_SIZE}" height="${SQUARE_SIZE}" fill="url(#sqScrim)" />
+
+    <rect x="${(SQUARE_SIZE - 120) / 2}" y="${logoTop + logoHeight + 38}" width="80" height="4" rx="2" fill="#F2D200" />
+    <rect x="${(SQUARE_SIZE - 120) / 2 + 90}" y="${logoTop + logoHeight + 38}" width="30" height="4" rx="2" fill="#E63928" />
+
+    <text
+      x="${SQUARE_SIZE / 2}"
+      y="${logoTop + logoHeight + 84}"
+      text-anchor="middle"
+      font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+      font-size="18"
+      font-weight="700"
+      letter-spacing="2.8"
+      fill="#F2D200"
+    >RENOUVEAU DÉMOCRATIQUE</text>
+
+    <text
+      x="${SQUARE_SIZE / 2}"
+      y="${logoTop + logoHeight + 124}"
+      text-anchor="middle"
+      font-family="Noto Sans, Liberation Sans, DejaVu Sans, sans-serif"
+      font-size="23"
+      font-weight="600"
+      fill="#FFFFFF"
+    >innovationdemocratie.org</text>
+
+    <rect x="0" y="${SQUARE_SIZE - 10}" width="200" height="10" fill="#2E5B1A" />
+    <rect x="200" y="${SQUARE_SIZE - 10}" width="200" height="10" fill="#F2D200" />
+    <rect x="400" y="${SQUARE_SIZE - 10}" width="200" height="10" fill="#E63928" />
+    <rect x="600" y="${SQUARE_SIZE - 10}" width="200" height="10" fill="#B3781E" />
+  </svg>`);
+
+  return sharp(background)
+    .composite([
+      { input: overlaySvg, top: 0, left: 0 },
+      { input: logoResized, top: logoTop, left: logoLeft },
+    ]);
+}
+
+async function generateOgImages() {
+  const publicDir = path.resolve('public');
+  const bgPath = path.join(publicDir, 'assets', 'ifd', 'hero4.webp');
+  const logoPath = path.join(publicDir, 'ifd-logo-dark.png');
+
+  if (!fs.existsSync(bgPath)) {
+    throw new Error(`Background photo not found: ${bgPath}`);
+  }
+  if (!fs.existsSync(logoPath)) {
+    throw new Error(`Logo asset not found: ${logoPath}`);
+  }
+
+  console.log('Generating Innovation Foundation for Democracy Open Graph assets...');
+
+  const landscapePipeline = await buildLandscapeCard(bgPath, logoPath);
+  const ogJpgBuf = await landscapePipeline
+    .clone()
+    .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
+    .toBuffer();
+  const ogPngBuf = await landscapePipeline
+    .clone()
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
+
+  const landscapeNames = ['og-image', 'og-edtech', 'logoog'];
+  for (const base of landscapeNames) {
+    fs.writeFileSync(path.join(publicDir, `${base}.jpg`), ogJpgBuf);
+    fs.writeFileSync(path.join(publicDir, `${base}.png`), ogPngBuf);
+  }
+
+  const squarePipeline = await buildSquareCard(bgPath, logoPath);
+  const sqJpgBuf = await squarePipeline
+    .clone()
+    .jpeg({ quality: 86, mozjpeg: true })
+    .toBuffer();
+  const sqPngBuf = await squarePipeline
+    .clone()
+    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .toBuffer();
+
+  fs.writeFileSync(path.join(publicDir, 'og-square.jpg'), sqJpgBuf);
+  fs.writeFileSync(path.join(publicDir, 'og-square.png'), sqPngBuf);
+
+  const distDir = path.resolve('dist');
+  const allFiles = [
+    'og-image.jpg',
+    'og-image.png',
+    'og-edtech.jpg',
+    'og-edtech.png',
+    'logoog.jpg',
+    'logoog.png',
+    'og-square.jpg',
+    'og-square.png',
+  ];
+  if (fs.existsSync(distDir)) {
+    for (const file of allFiles) {
+      fs.copyFileSync(path.join(publicDir, file), path.join(distDir, file));
+    }
+    console.log('Copied generated OG images to dist/');
+  }
+
+  for (const file of allFiles) {
+    const full = path.join(publicDir, file);
+    const meta = await sharp(full).metadata();
+    const kb = (fs.statSync(full).size / 1024).toFixed(1);
+    console.log(`✔ public/${file}: ${meta.width}x${meta.height} (${meta.format}, ${kb} KB)`);
+  }
+}
+
+generateOgImages().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

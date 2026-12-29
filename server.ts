@@ -797,32 +797,6 @@ function generateLocalAssistantReply(
 async function startServer() {
   const publicDir = path.join(process.cwd(), "public");
 
-  app.get(["/logoog.png", "/og-image.png"], (req, res) => {
-    const filename = req.path.includes("logoog") ? "logoog.png" : "og-image.png";
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.sendFile(path.join(publicDir, filename));
-  });
-
-  app.get(["/logoog.jpg", "/og-image.jpg"], (req, res) => {
-    const filename = req.path.includes("logoog") ? "logoog.jpg" : "og-image.jpg";
-    res.setHeader("Content-Type", "image/jpeg");
-    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.sendFile(path.join(publicDir, filename));
-  });
-
-  app.get("/og-square.png", (_req, res) => {
-    res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
-    res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.sendFile(path.join(publicDir, "og-square.png"));
-  });
-
   app.get(["/manifest.webmanifest", "/manifest.json"], (req, res) => {
     const file = req.path === "/manifest.json" ? "manifest.json" : "manifest.webmanifest";
     res.setHeader("Content-Type", "application/manifest+json");
@@ -853,10 +827,19 @@ async function startServer() {
     app.get(routePath, (_req, res) => {
       res.setHeader("Content-Type", type);
       res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
       res.sendFile(path.join(publicDir, file));
     });
   });
+
+  const escapeHtmlAttr = (value: string): string =>
+    value
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
 
   app.use((req, res, next) => {
     const userAgent = (req.get("user-agent") || "").toLowerCase();
@@ -874,18 +857,25 @@ async function startServer() {
       userAgent.includes("meta-externalagent");
 
     if (isSocialCrawler && !req.path.startsWith("/api/") && !req.path.includes(".")) {
-      const rawHost = req.get("x-forwarded-host") || req.get("host") || "";
-      const host = rawHost.includes("localhost") || !rawHost ? "cerclehub.vercel.app" : rawHost;
-      const proto = req.get("x-forwarded-proto") || req.protocol || "https";
-      const baseUrl = `${proto}://${host}`;
-      const ogJpgUrl = `${baseUrl}/og-image.jpg`;
-      const ogPngUrl = `${baseUrl}/og-image.png`;
-      const ogSquareUrl = `${baseUrl}/og-square.jpg`;
-      const appUrl = `${baseUrl}${req.originalUrl || "/"}`;
+      const configuredAppUrl = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
+      const rawHost = (req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim();
+      const rawProto = (req.get("x-forwarded-proto") || req.protocol || "https").split(",")[0].trim();
+      const proto = rawProto === "http" ? "http" : "https";
+      const isLocalHost = !rawHost || rawHost.includes("localhost") || rawHost.startsWith("127.0.0.1") || rawHost.startsWith("0.0.0.0");
 
-      const title = "INNOVATION FOUNDATION FOR DEMOCRACY - Technologie Éducative & Leadership | Innovation Foundation for Democracy";
+      const baseUrl = configuredAppUrl || (isLocalHost ? "https://innovationdemocratie.org" : `${proto}://${rawHost}`);
+      const safePath = req.originalUrl && req.originalUrl.startsWith("/") ? req.originalUrl : "/";
+
+      const ogJpgUrl = escapeHtmlAttr(`${baseUrl}/og-image.jpg`);
+      const ogPngUrl = escapeHtmlAttr(`${baseUrl}/og-image.png`);
+      const ogSquareUrl = escapeHtmlAttr(`${baseUrl}/og-square.jpg`);
+      const appUrl = escapeHtmlAttr(`${baseUrl}${safePath}`);
+      const safeBaseUrl = escapeHtmlAttr(baseUrl);
+
+      const title = "Innovation Foundation for Democracy — Renouveau Démocratique";
       const description =
-        "Plateforme de streaming pédagogique et de formations professionnelles certifiantes, conçue pour former et autonomiser les leaders et talents en République Démocratique du Congo.";
+        "Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.";
+      const imageAlt = "Innovation Foundation for Democracy — Renouveau démocratique en Afrique";
 
       const socialHtml = `<!DOCTYPE html>
 <html lang="fr" prefix="og: https://ogp.me/ns#">
@@ -893,8 +883,11 @@ async function startServer() {
   <meta charset="UTF-8">
   <title>${title}</title>
   <meta name="description" content="${description}">
+  <link rel="canonical" href="${appUrl}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="INNOVATION FOUNDATION FOR DEMOCRACY">
+  <meta property="og:site_name" content="Innovation Foundation for Democracy">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:url" content="${appUrl}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
@@ -903,24 +896,43 @@ async function startServer() {
   <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${imageAlt}">
   <meta property="og:image" content="${ogPngUrl}">
+  <meta property="og:image:secure_url" content="${ogPngUrl}">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${imageAlt}">
   <meta property="og:image" content="${ogSquareUrl}">
-  <link rel="icon" type="image/svg+xml" href="${baseUrl}/icon.svg">
-  <link rel="icon" type="image/png" sizes="32x32" href="${baseUrl}/favicon-32x32.png">
-  <link rel="apple-touch-icon" href="${baseUrl}/apple-touch-icon.png">
+  <meta property="og:image:secure_url" content="${ogSquareUrl}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="800">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Logo Innovation Foundation for Democracy">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@IFD_Democracy">
+  <meta name="twitter:title" content="${title}">
+  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:image" content="${ogJpgUrl}">
+  <meta name="twitter:image:alt" content="${imageAlt}">
+  <link rel="image_src" href="${ogJpgUrl}">
+  <link rel="icon" type="image/svg+xml" href="${safeBaseUrl}/icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="${safeBaseUrl}/favicon-32x32.png">
+  <link rel="apple-touch-icon" href="${safeBaseUrl}/apple-touch-icon.png">
 </head>
-<body style="background:#1E1E1E;color:#ffffff;font-family:sans-serif;padding:30px;text-align:center;">
-  <div style="max-width:600px;margin:0 auto;">
-    <h1 style="color:#ffffff;margin-bottom:10px;">INNOVATION FOUNDATION FOR DEMOCRACY</h1>
-    <p style="color:#94a3b8;font-size:15px;line-height:1.5;">${description}</p>
-    <img src="${ogJpgUrl}" alt="Innovation Foundation for Democracy Preview" style="max-width:100%;height:auto;border-radius:12px;margin:20px 0;">
+<body style="background:#141814;color:#ffffff;font-family:sans-serif;padding:30px;text-align:center;">
+  <div style="max-width:640px;margin:0 auto;">
+    <h1 style="color:#ffffff;margin-bottom:10px;">Innovation Foundation for Democracy</h1>
+    <p style="color:#e2e8f0;font-size:15px;line-height:1.5;">${description}</p>
+    <img src="${ogJpgUrl}" alt="${imageAlt}" width="1200" height="630" style="max-width:100%;height:auto;border-radius:12px;margin:20px 0;">
     <div>
-      <a href="${appUrl}" style="display:inline-block;background:#E63928;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">Accéder à la plateforme Innovation Foundation for Democracy</a>
+      <a href="${appUrl}" style="display:inline-block;background:#2E5B1A;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">Visiter Innovation Foundation for Democracy</a>
     </div>
   </div>
 </body>
 </html>`;
 
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
       return res.status(200).send(socialHtml);
     }
 

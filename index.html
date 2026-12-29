@@ -21,60 +21,67 @@
     </script>
     
     <!-- Primary Meta Tags -->
-    <title>Innovation Foundation for Democracy — Plateforme d'Apprentissage &amp; Leadership</title>
-    <meta name="title" content="Innovation Foundation for Democracy — Plateforme d'Apprentissage &amp; Leadership">
-    <meta name="description" content="La plateforme est une expérience éducative premium sous forme de streaming, conçue pour former et autonomiser les leaders, professionnels et acteurs du changement grâce à des contenus de haute qualité axés sur le développement économique, l'innovation technologique, la durabilité environnementale, la gouvernance publique et l'impact social.">
-    <meta name="keywords" content="Innovation Foundation for Democracy, IFD, Fondation de l'Innovation pour la Démocratie, renouveau démocratique, Afrique, e-learning, streaming éducatif, gouvernance, leadership, certifications">
+    <title>Innovation Foundation for Democracy — Renouveau Démocratique</title>
+    <meta name="title" content="Innovation Foundation for Democracy — Renouveau Démocratique">
+    <meta name="description" content="Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.">
+    <meta name="keywords" content="Innovation Foundation for Democracy, IFD, Fondation de l'Innovation pour la Démocratie, renouveau démocratique, Afrique, e-learning, magazine, atelier citoyen, cercles communautaires, gouvernance, certifications">
     <meta name="author" content="Innovation Foundation for Democracy">
+    <link rel="canonical" href="https://innovationdemocratie.org/">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Innovation Foundation for Democracy">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:locale:alternate" content="en_GB">
     <meta property="og:url" content="https://innovationdemocratie.org/">
-    <meta property="og:title" content="Innovation Foundation for Democracy — Renouveau Démocratique &amp; Apprentissage">
-    <meta property="og:description" content="Plateforme de streaming pédagogique et de formations certifiantes pour former et autonomiser les leaders, professionnels et acteurs du changement à travers l'Afrique.">
-    
-    <!-- Primary OG Landscape Image (1200x630 JPEG) -->
-    <meta property="og:image" content="/og-image.jpg">
-    <meta property="og:image:secure_url" content="/og-image.jpg">
+    <meta property="og:title" content="Innovation Foundation for Democracy — Renouveau Démocratique">
+    <meta property="og:description" content="Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.">
+
+    <!-- Primary OG Landscape Image (1200x630 JPEG — fast load for WhatsApp & social apps) -->
+    <meta property="og:image" content="https://innovationdemocratie.org/og-image.jpg">
+    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-image.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Plateforme Numérique &amp; Apprentissage">
+    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Renouveau démocratique en Afrique">
 
-    <!-- Secondary OG PNG Fallback -->
-    <meta property="og:image" content="/og-image.png">
-    <meta property="og:image:secure_url" content="/og-image.png">
+    <!-- Secondary OG PNG Fallback (1200x630 PNG) -->
+    <meta property="og:image" content="https://innovationdemocratie.org/og-image.png">
+    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-image.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Recherche, formations et laboratoires citoyens">
 
-    <!-- Square OG Image (800x800) -->
-    <meta property="og:image" content="/og-square.jpg">
-    <meta property="og:image:secure_url" content="/og-square.jpg">
+    <!-- Square OG Image (800x800 JPEG for compact preview slots) -->
+    <meta property="og:image" content="https://innovationdemocratie.org/og-square.jpg">
+    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-square.jpg">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="Emblème Innovation Foundation for Democracy">
+    <meta property="og:image:alt" content="Logo Innovation Foundation for Democracy">
 
-    <link rel="image_src" href="/og-image.jpg">
+    <link rel="image_src" href="https://innovationdemocratie.org/og-image.jpg">
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@IFD_Democracy">
-    <meta name="twitter:title" content="Innovation Foundation for Democracy — Plateforme d'Apprentissage">
-    <meta name="twitter:description" content="Formations certifiantes, streaming pédagogique et tutorat intelligent pour le renouveau démocratique et le leadership en Afrique.">
-    <meta name="twitter:image" content="/og-image.jpg">
-    <meta name="twitter:image:alt" content="Innovation Foundation for Democracy">
+    <meta name="twitter:title" content="Innovation Foundation for Democracy — Renouveau Démocratique">
+    <meta name="twitter:description" content="Recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques en Afrique.">
+    <meta name="twitter:image" content="https://innovationdemocratie.org/og-image.jpg">
+    <meta name="twitter:image:alt" content="Innovation Foundation for Democracy — Renouveau démocratique en Afrique">
 
     <!-- Dynamic Origin OG Synchronizer for client execution -->
     <script>
       (function() {
         try {
           if (window.location.origin && !window.location.origin.includes('file://')) {
-            var origin = window.location.origin;
+            var origin = window.location.origin.replace(/\/+$/, '');
+            var pageUrl = origin + window.location.pathname;
             var ogUrl = document.querySelector('meta[property="og:url"]');
-            if (ogUrl) ogUrl.setAttribute('content', origin + window.location.pathname);
+            if (ogUrl) ogUrl.setAttribute('content', pageUrl);
+            var canonical = document.querySelector('link[rel="canonical"]');
+            if (canonical) canonical.setAttribute('href', pageUrl);
           }
         } catch(e) {}
       })();
@@ -141,13 +148,14 @@
       "name": "Innovation Foundation for Democracy",
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "All",
-      "description": "Expérience éducative premium sous forme de streaming conçue pour former et autonomiser les leaders, professionnels et acteurs du changement à travers l'Afrique.",
+      "description": "Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.",
       "url": "https://innovationdemocratie.org",
-      "image": "/og-image.jpg",
+      "image": "https://innovationdemocratie.org/og-image.jpg",
       "author": {
         "@type": "Organization",
         "name": "Innovation Foundation for Democracy",
-        "url": "https://innovationdemocratie.org"
+        "url": "https://innovationdemocratie.org",
+        "logo": "https://innovationdemocratie.org/og-square.jpg"
       },
       "offers": {
         "@type": "Offer",
