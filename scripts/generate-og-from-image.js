@@ -216,7 +216,7 @@ async function generateOgImages() {
   const landscapePipeline = await buildLandscapeCard(bgPath, logoPath);
   const ogJpgBuf = await landscapePipeline
     .clone()
-    .jpeg({ quality: 86, mozjpeg: true, chromaSubsampling: '4:4:4' })
+    .jpeg({ quality: 86, mozjpeg: false, progressive: false, chromaSubsampling: '4:2:0' })
     .toBuffer();
   const ogPngBuf = await landscapePipeline
     .clone()
@@ -232,7 +232,7 @@ async function generateOgImages() {
   const squarePipeline = await buildSquareCard(bgPath, logoPath);
   const sqJpgBuf = await squarePipeline
     .clone()
-    .jpeg({ quality: 86, mozjpeg: true })
+    .jpeg({ quality: 86, mozjpeg: false, progressive: false, chromaSubsampling: '4:2:0' })
     .toBuffer();
   const sqPngBuf = await squarePipeline
     .clone()
