@@ -880,8 +880,8 @@ async function startServer() {
       .replace(/<meta itemprop="image" content="[^"]*">/i, `<meta itemprop="image" content="${ogImgUrl}">`)
       .replace(/<link rel="image_src" href="[^"]*">/i, `<link rel="image_src" href="${ogImgUrl}">`)
       .replace(/<meta name="twitter:image" content="[^"]*">/i, `<meta name="twitter:image" content="${ogImgUrl}">`)
-      .replace(/"image":\s*"\/og-image\.jpg"/i, `"image": "${ogImgUrl}"`)
-      .replace(/"logo":\s*"\/og-square\.jpg"/i, `"logo": "${ogSquareUrl}"`);
+      .replace(/"image":\s*"[^"]*og-image\.jpg"/i, `"image": "${ogImgUrl}"`)
+      .replace(/"logo":\s*"[^"]*og-square\.jpg"/i, `"logo": "${ogSquareUrl}"`);
   };
 
   app.use((req, res, next) => {
