@@ -1,0 +1,126 @@
+:root {
+  /* Cores Principais (Marca) - Innovation Foundation for Democracy */
+  --color-brand-red: #E63928;
+  --color-brand-red-hover: #C92F20;
+  --color-brand-yellow: #F2D200;
+  --color-brand-green: #2E5B1A;
+  --color-brand-green-hover: #234714;
+  --color-brand-gold: #B3781E;
+  --color-brand-sand: #E6B878;
+
+  /* Tipografia e Cores de Base (Neutras) */
+  --color-neutral-charcoal: #1E1E1E;
+  --color-neutral-dark: #4A4A4A;
+  --color-neutral-ice: #F7F8F9;
+  --color-neutral-white: #FFFFFF;
+
+  /* Semantic aliases */
+  --color-brand-primary: #2E5B1A;
+  --color-brand-accent: #E63928;
+  --color-brand-dark: #1E1E1E;
+  --color-brand-offwhite: #F7F8F9;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: #1E1E1E;
+  -webkit-tap-highlight-color: transparent;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+}
+
+/* Invisible clean scrollbars across all browsers & webviews */
+.hide-scrollbar,
+.custom-scrollbar,
+.no-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+.hide-scrollbar::-webkit-scrollbar,
+.custom-scrollbar::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+/* Brand utility helpers */
+.bg-brand-red { background-color: #E63928; }
+.bg-brand-green { background-color: #2E5B1A; }
+.bg-brand-yellow { background-color: #F2D200; }
+.bg-brand-gold { background-color: #B3781E; }
+.bg-brand-sand { background-color: #E6B878; }
+.bg-brand-charcoal { background-color: #1E1E1E; }
+.bg-brand-ice { background-color: #F7F8F9; }
+
+.text-brand-red { color: #E63928; }
+.text-brand-green { color: #2E5B1A; }
+.text-brand-gold { color: #B3781E; }
+.text-brand-sand { color: #E6B878; }
+.text-brand-charcoal { color: #1E1E1E; }
+.text-brand-muted { color: #4A4A4A; }
+
+/* Accessible visible focus rings */
+:focus-visible {
+  outline: 2px solid #2E5B1A;
+  outline-offset: 2px;
+}
+
+/* Editorial typography helpers */
+.font-editorial {
+  font-family: 'Fraunces', Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.ifd-drop-cap::first-letter {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 600;
+  float: left;
+  font-size: 3.4rem;
+  line-height: 0.88;
+  padding-right: 0.55rem;
+  padding-top: 0.15rem;
+  color: #2E5B1A;
+}
+
+/* Scroll reveal (compositor-only opacity + transform) */
+.ifd-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition: opacity 720ms cubic-bezier(0.22, 1, 0.36, 1), transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.ifd-reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.ifd-ken-burns {
+  animation: ifdKenBurns 18s ease-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes ifdKenBurns {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.07); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ifd-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .ifd-ken-burns {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

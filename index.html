@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Defensive window.fetch compatibility fix for extensions / test runners -->
+    <script>
+      (function() {
+        try {
+          var _origFetch = window.fetch;
+          var _currentFetch = _origFetch;
+          Object.defineProperty(window, 'fetch', {
+            configurable: true,
+            enumerable: true,
+            get: function() { return _currentFetch; },
+            set: function(val) { _currentFetch = val; }
+          });
+        } catch(e) {}
+      })();
+    </script>
+    
+    <!-- Primary Meta Tags -->
+    <title>Innovation Foundation for Democracy — Plateforme d'Apprentissage &amp; Leadership</title>
+    <meta name="title" content="Innovation Foundation for Democracy — Plateforme d'Apprentissage &amp; Leadership">
+    <meta name="description" content="La plateforme est une expérience éducative premium sous forme de streaming, conçue pour former et autonomiser les leaders, professionnels et acteurs du changement grâce à des contenus de haute qualité axés sur le développement économique, l'innovation technologique, la durabilité environnementale, la gouvernance publique et l'impact social.">
+    <meta name="keywords" content="Innovation Foundation for Democracy, IFD, Fondation de l'Innovation pour la Démocratie, renouveau démocratique, Afrique, e-learning, streaming éducatif, gouvernance, leadership, certifications">
+    <meta name="author" content="Innovation Foundation for Democracy">
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Innovation Foundation for Democracy">
+    <meta property="og:url" content="https://innovationdemocratie.org/">
+    <meta property="og:title" content="Innovation Foundation for Democracy — Renouveau Démocratique &amp; Apprentissage">
+    <meta property="og:description" content="Plateforme de streaming pédagogique et de formations certifiantes pour former et autonomiser les leaders, professionnels et acteurs du changement à travers l'Afrique.">
+    
+    <!-- Primary OG Landscape Image (1200x630 JPEG) -->
+    <meta property="og:image" content="/og-image.jpg">
+    <meta property="og:image:secure_url" content="/og-image.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Plateforme Numérique &amp; Apprentissage">
+
+    <!-- Secondary OG PNG Fallback -->
+    <meta property="og:image" content="/og-image.png">
+    <meta property="og:image:secure_url" content="/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Square OG Image (800x800) -->
+    <meta property="og:image" content="/og-square.jpg">
+    <meta property="og:image:secure_url" content="/og-square.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="800">
+    <meta property="og:image:height" content="800">
+    <meta property="og:image:alt" content="Emblème Innovation Foundation for Democracy">
+
+    <link rel="image_src" href="/og-image.jpg">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@IFD_Democracy">
+    <meta name="twitter:title" content="Innovation Foundation for Democracy — Plateforme d'Apprentissage">
+    <meta name="twitter:description" content="Formations certifiantes, streaming pédagogique et tutorat intelligent pour le renouveau démocratique et le leadership en Afrique.">
+    <meta name="twitter:image" content="/og-image.jpg">
+    <meta name="twitter:image:alt" content="Innovation Foundation for Democracy">
+
+    <!-- Dynamic Origin OG Synchronizer for client execution -->
+    <script>
+      (function() {
+        try {
+          if (window.location.origin && !window.location.origin.includes('file://')) {
+            var origin = window.location.origin;
+            var ogUrl = document.querySelector('meta[property="og:url"]');
+            if (ogUrl) ogUrl.setAttribute('content', origin + window.location.pathname);
+          }
+        } catch(e) {}
+      })();
+    </script>
+
+    <!-- PWA & Mobile Optimization -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    <meta name="theme-color" content="#1E1E1E">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="IFD">
+
+    <!-- Early PWA Install Prompt Capture & Service Worker Registration -->
+    <script>
+      (function() {
+        window.deferredPWAInstallPrompt = null;
+        window.__ifdAppInstalled = false;
+
+        try {
+          var isStandaloneNow =
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+            window.navigator.standalone === true ||
+            document.referrer.indexOf('android-app://') !== -1;
+          if (!isStandaloneNow) {
+            localStorage.removeItem('ifd_pwa_installed');
+          } else {
+            window.__ifdAppInstalled = true;
+          }
+        } catch (e) {}
+
+        window.addEventListener('beforeinstallprompt', function(e) {
+          e.preventDefault();
+          window.deferredPWAInstallPrompt = e;
+          window.dispatchEvent(new CustomEvent('ifd:pwa-prompt-ready'));
+          window.dispatchEvent(new CustomEvent('cerclehub:pwa-prompt-ready'));
+        });
+
+        window.addEventListener('appinstalled', function() {
+          window.__ifdAppInstalled = true;
+          window.deferredPWAInstallPrompt = null;
+          window.dispatchEvent(new CustomEvent('ifd:pwa-installed'));
+          window.dispatchEvent(new CustomEvent('cerclehub:pwa-installed'));
+        });
+
+        if ('serviceWorker' in navigator && window.location.protocol.indexOf('http') === 0) {
+          navigator.serviceWorker
+            .register('/sw.js', { scope: '/', updateViaCache: 'none' })
+            .catch(function() {});
+        }
+      })();
+    </script>
+
+    <!-- Favicon & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="/icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+
+    <!-- Schema.org JSON-LD Structured Data for Search Engines -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Innovation Foundation for Democracy",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "All",
+      "description": "Expérience éducative premium sous forme de streaming conçue pour former et autonomiser les leaders, professionnels et acteurs du changement à travers l'Afrique.",
+      "url": "https://innovationdemocratie.org",
+      "image": "/og-image.jpg",
+      "author": {
+        "@type": "Organization",
+        "name": "Innovation Foundation for Democracy",
+        "url": "https://innovationdemocratie.org"
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              serif: ['Fraunces', 'Georgia', 'serif'],
+              sans: ['Plus Jakarta Sans', 'DM Sans', 'sans-serif'],
+            },
+            colors: {
+              brand: {
+                red: '#E63928',
+                'red-hover': '#C92F20',
+                yellow: '#F2D200',
+                green: '#2E5B1A',
+                'green-hover': '#234714',
+                gold: '#B3781E',
+                sand: '#E6B878',
+                charcoal: '#1E1E1E',
+                muted: '#4A4A4A',
+                ice: '#F7F8F9',
+                limestone: '#F6F4EF',
+                white: '#FFFFFF',
+                /* Legacy token mapping to the new palette */
+                primary: '#2E5B1A',
+                'primary-dark': '#234714',
+                'primary-deep': '#1E1E1E',
+                'primary-light': '#B3781E',
+                orange: '#E63928',
+                'orange-hover': '#C92F20',
+                dark: '#1E1E1E',
+                graphite: '#2B2B2B',
+                offwhite: '#F7F8F9',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+            background-color: #FFFFFF;
+            color: #1E1E1E;
+            margin: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: pan-x pan-y; 
+            overscroll-behavior-y: none;
+        }
+        
+        * {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        
+        *::-webkit-scrollbar {
+            display: none;
+            width: 0px;
+            height: 0px;
+            background: transparent;
+        }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "react": "https://esm.sh/react@^19.2.4"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-[#FFFFFF] text-[#1E1E1E]">
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>

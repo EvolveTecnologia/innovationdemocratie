@@ -1,0 +1,148 @@
+{
+  "newsletterSubscribers": [
+    {
+      "id": "sub-legacy-1",
+      "email": "direction.recherche@ugb.sn",
+      "fullName": "Réseau Recherche UGB",
+      "country": "Sénégal",
+      "language": "fr",
+      "interests": [
+        "magazine",
+        "events"
+      ],
+      "consentAccepted": true,
+      "consentTimestamp": "2024-03-14T09:00:00Z",
+      "subscribedAt": "2024-03-14T09:00:00Z",
+      "source": "legacy_migration",
+      "status": "active",
+      "importedLegacy": true
+    },
+    {
+      "id": "sub-legacy-2",
+      "email": "civic.dialogue@wits.ac.za",
+      "fullName": "Civic Dialogue Desk",
+      "country": "Afrique du Sud",
+      "language": "en",
+      "interests": [
+        "magazine",
+        "academy",
+        "atelier"
+      ],
+      "consentAccepted": true,
+      "consentTimestamp": "2024-05-22T11:30:00Z",
+      "subscribedAt": "2024-05-22T11:30:00Z",
+      "source": "legacy_migration",
+      "status": "active",
+      "importedLegacy": true
+    },
+    {
+      "id": "sub-legacy-3",
+      "email": "communication@goreeinstitut.org",
+      "fullName": "Gorée Institute Network",
+      "country": "Sénégal",
+      "language": "fr",
+      "interests": [
+        "events",
+        "circles"
+      ],
+      "consentAccepted": true,
+      "consentTimestamp": "2024-08-08T14:15:00Z",
+      "subscribedAt": "2024-08-08T14:15:00Z",
+      "source": "legacy_migration",
+      "status": "active",
+      "importedLegacy": true
+    }
+  ],
+  "pollVotes": {},
+  "circlePosts": [
+    {
+      "id": "post-1",
+      "circleId": "circle-jeunes",
+      "authorName": "Aminata Diop",
+      "authorRole": "Animatrice Jeunesse",
+      "authorCity": "Dakar",
+      "title": "Comment mieux relier les cafés démocratiques aux radios communautaires ?",
+      "content": "Dans plusieurs régions rurales, la connexion internet reste limitée. Nous testons des synthèses audio de 5 minutes diffusées en langues locales après chaque débat citoyen. Quelles expériences fonctionnent dans vos villes ?",
+      "tags": [
+        "radios locales",
+        "hors-ligne",
+        "jeunesse"
+      ],
+      "createdAt": "2026-12-19T10:30:00Z",
+      "likes": 27,
+      "repliesCount": 6,
+      "moderationStatus": "approved"
+    },
+    {
+      "id": "post-2",
+      "circleId": "circle-femmes",
+      "authorName": "Inês da Silva",
+      "authorRole": "Facilitatrice civique",
+      "authorCity": "Maputo",
+      "title": "Suite de l’African Women’s Camp : mutualiser nos outils de plaidoyer",
+      "content": "Nous proposons de compiler un carnet commun FR/EN/PT présentant les leviers juridiques et les stratégies de financement solidaire utilisés par les collectifs féminins membres.",
+      "tags": [
+        "plaidoyer",
+        "sororité",
+        "boîte à outils"
+      ],
+      "createdAt": "2026-12-16T15:10:00Z",
+      "likes": 34,
+      "repliesCount": 9,
+      "moderationStatus": "approved"
+    },
+    {
+      "id": "post-3",
+      "circleId": "circle-etudiants",
+      "authorName": "Thabo Mokoena",
+      "authorRole": "Chercheur en droit",
+      "authorCity": "Johannesburg",
+      "title": "Bibliographie ouverte : pluralisme juridique et gouvernance municipale",
+      "content": "Partage d’une première sélection d’articles issus du symposium de Yaoundé et des séminaires de Pretoria. N’hésitez pas à proposer vos thèses ou mémoires récents.",
+      "tags": [
+        "droit",
+        "recherche ouverte",
+        "bibliographie"
+      ],
+      "createdAt": "2026-12-12T08:45:00Z",
+      "likes": 19,
+      "repliesCount": 4,
+      "moderationStatus": "approved"
+    },
+    {
+      "id": "post-4",
+      "circleId": "circle-activistes",
+      "authorName": "Claire Ndongo",
+      "authorRole": "Journaliste vérificatrice",
+      "authorCity": "Douala",
+      "title": "Protocole rapide contre la désinformation virale sur les messageries",
+      "content": "Avec les anciens de la Bloggers Demo School, nous préparons une fiche recto-verso illustrée pour vérifier une vidéo ou une rumeur en moins de trois minutes même sur smartphone d’entrée de gamme.",
+      "tags": [
+        "vérification",
+        "médias",
+        "sécurité"
+      ],
+      "createdAt": "2026-12-09T18:20:00Z",
+      "likes": 41,
+      "repliesCount": 11,
+      "moderationStatus": "approved"
+    },
+    {
+      "id": "post-5",
+      "circleId": "circle-diaspora",
+      "authorName": "Arlande Joerger Aroukoun",
+      "authorRole": "Labo Nord — Portes de l’Europe",
+      "authorCity": "Paris / Marseille",
+      "title": "Préparation des prochaines Conversations Citoyennes 2027",
+      "content": "Quelles thématiques prioritaires souhaitez-vous voir co-organisées entre les campus africains et les réseaux de la diaspora en Europe et en Amérique du Nord ?",
+      "tags": [
+        "diasporas",
+        "programmation 2027"
+      ],
+      "createdAt": "2026-12-05T14:00:00Z",
+      "likes": 23,
+      "repliesCount": 7,
+      "moderationStatus": "approved"
+    }
+  ]
+}

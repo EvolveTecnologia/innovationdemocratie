@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Innovation Foundation for Democracy">
+  <defs>
+    <mask id="m-beige">
+      <rect width="120" height="120" fill="#fff"/>
+      <rect x="13" y="4" width="6" height="36" fill="#000"/>
+      <rect x="25" y="4" width="6" height="36" fill="#000"/>
+    </mask>
+    <mask id="m-gold">
+      <rect width="120" height="120" fill="#fff"/>
+      <circle cx="60" cy="22" r="8" fill="#000"/>
+    </mask>
+    <mask id="m-yellow">
+      <rect width="120" height="120" fill="#fff"/>
+      <line x1="44" y1="44" x2="76" y2="76" stroke="#000" stroke-width="6"/>
+    </mask>
+    <mask id="m-red">
+      <rect width="120" height="120" fill="#fff"/>
+      <rect x="78" y="51" width="40" height="5.5" fill="#000"/>
+      <rect x="78" y="63.5" width="40" height="5.5" fill="#000"/>
+    </mask>
+    <mask id="m-green">
+      <rect width="120" height="120" fill="#fff"/>
+      <polygon points="50,91 70,91 60,108" fill="#000" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <circle cx="22" cy="22" r="18.5" fill="#E6B878" mask="url(#m-beige)"/>
+  <circle cx="60" cy="22" r="18.5" fill="#B3781E" mask="url(#m-gold)"/>
+  <circle cx="60" cy="60" r="18.5" fill="#F2D200" mask="url(#m-yellow)"/>
+  <circle cx="98" cy="60" r="18.5" fill="#E63928" mask="url(#m-red)"/>
+  <circle cx="60" cy="98" r="18.5" fill="#2E5B1A" mask="url(#m-green)"/>
+</svg>
