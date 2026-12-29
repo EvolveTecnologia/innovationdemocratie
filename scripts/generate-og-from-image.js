@@ -236,7 +236,7 @@ async function generateOgImages() {
     .toBuffer();
   const sqPngBuf = await squarePipeline
     .clone()
-    .png({ compressionLevel: 9, adaptiveFiltering: true })
+    .png({ compressionLevel: 9, palette: true, quality: 92, effort: 10, dither: 0.6 })
     .toBuffer();
 
   fs.writeFileSync(path.join(publicDir, 'og-square.jpg'), sqJpgBuf);

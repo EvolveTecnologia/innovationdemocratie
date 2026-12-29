@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" prefix="og: https://ogp.me/ns#">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -28,7 +28,7 @@
     <meta name="author" content="Innovation Foundation for Democracy">
     <link rel="canonical" href="https://innovationdemocratie.org/">
 
-    <!-- Open Graph / Facebook / WhatsApp -->
+    <!-- Open Graph / Facebook / WhatsApp (Single canonical 800x800 PNG for deterministic preview selection) -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Innovation Foundation for Democracy">
     <meta property="og:locale" content="fr_FR">
@@ -36,39 +36,25 @@
     <meta property="og:url" content="https://innovationdemocratie.org/">
     <meta property="og:title" content="Innovation Foundation for Democracy — Renouveau Démocratique">
     <meta property="og:description" content="Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.">
-
-    <!-- Primary OG Landscape Image (1200x630 JPEG — fast load for WhatsApp & social apps) -->
-    <meta property="og:image" content="https://innovationdemocratie.org/og-image.jpg">
-    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-image.jpg">
-    <meta property="og:image:type" content="image/jpeg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Renouveau démocratique en Afrique">
-
-    <!-- Secondary OG PNG Fallback (1200x630 PNG) -->
-    <meta property="og:image" content="https://innovationdemocratie.org/og-image.png">
-    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-image.png">
+    <meta property="og:image" content="https://innovationdemocratie.org/og-square.png">
+    <meta property="og:image:url" content="https://innovationdemocratie.org/og-square.png">
+    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-square.png">
     <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Recherche, formations et laboratoires citoyens">
-
-    <!-- Square OG Image (800x800 JPEG for compact preview slots) -->
-    <meta property="og:image" content="https://innovationdemocratie.org/og-square.jpg">
-    <meta property="og:image:secure_url" content="https://innovationdemocratie.org/og-square.jpg">
-    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="800">
     <meta property="og:image:height" content="800">
-    <meta property="og:image:alt" content="Logo Innovation Foundation for Democracy">
+    <meta property="og:image:alt" content="Innovation Foundation for Democracy — Renouveau démocratique en Afrique">
 
-    <link rel="image_src" href="https://innovationdemocratie.org/og-image.jpg">
+    <meta itemprop="name" content="Innovation Foundation for Democracy — Renouveau Démocratique">
+    <meta itemprop="description" content="Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.">
+    <meta itemprop="image" content="https://innovationdemocratie.org/og-square.png">
+    <link rel="image_src" href="https://innovationdemocratie.org/og-square.png">
 
     <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <meta name="twitter:site" content="@IFD_Democracy">
     <meta name="twitter:title" content="Innovation Foundation for Democracy — Renouveau Démocratique">
     <meta name="twitter:description" content="Recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques en Afrique.">
-    <meta name="twitter:image" content="https://innovationdemocratie.org/og-image.jpg">
+    <meta name="twitter:image" content="https://innovationdemocratie.org/og-square.png">
     <meta name="twitter:image:alt" content="Innovation Foundation for Democracy — Renouveau démocratique en Afrique">
 
     <!-- Dynamic Origin OG Synchronizer for client execution -->
@@ -150,12 +136,12 @@
       "operatingSystem": "All",
       "description": "Plateforme panafricaine de recherche ouverte, formations certifiantes, magazine éditorial, ateliers citoyens et communautés démocratiques.",
       "url": "https://innovationdemocratie.org",
-      "image": "https://innovationdemocratie.org/og-image.jpg",
+      "image": "https://innovationdemocratie.org/og-square.png",
       "author": {
         "@type": "Organization",
         "name": "Innovation Foundation for Democracy",
         "url": "https://innovationdemocratie.org",
-        "logo": "https://innovationdemocratie.org/og-square.jpg"
+        "logo": "https://innovationdemocratie.org/og-square.png"
       },
       "offers": {
         "@type": "Offer",

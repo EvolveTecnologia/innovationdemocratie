@@ -828,6 +828,7 @@ async function startServer() {
       res.setHeader("Content-Type", type);
       res.setHeader("Access-Control-Allow-Origin", "*");
       res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Accept-Ranges", "bytes");
       res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
       res.sendFile(path.join(publicDir, file));
     });
@@ -840,6 +841,9 @@ async function startServer() {
       .replace(/'/g, "&#39;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
+
+  const isSafeHostname = (host: string): boolean =>
+    /^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(host);
 
   app.use((req, res, next) => {
     const userAgent = (req.get("user-agent") || "").toLowerCase();
@@ -854,21 +858,29 @@ async function startServer() {
       userAgent.includes("discordbot") ||
       userAgent.includes("applebot") ||
       userAgent.includes("pinterest") ||
-      userAgent.includes("meta-externalagent");
+      userAgent.includes("meta-externalagent") ||
+      userAgent.includes("skypeuripreview") ||
+      userAgent.includes("vkshare");
 
     if (isSocialCrawler && !req.path.startsWith("/api/") && !req.path.includes(".")) {
       const configuredAppUrl = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
       const rawHost = (req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim();
       const rawProto = (req.get("x-forwarded-proto") || req.protocol || "https").split(",")[0].trim();
       const proto = rawProto === "http" ? "http" : "https";
-      const isLocalHost = !rawHost || rawHost.includes("localhost") || rawHost.startsWith("127.0.0.1") || rawHost.startsWith("0.0.0.0");
+      const isLocalHost =
+        !rawHost ||
+        rawHost.includes("localhost") ||
+        rawHost.startsWith("127.0.0.1") ||
+        rawHost.startsWith("0.0.0.0");
 
-      const baseUrl = configuredAppUrl || (isLocalHost ? "https://innovationdemocratie.org" : `${proto}://${rawHost}`);
+      // Prefer the actual publicly shared host header (e.g. Shared App URL or custom domain) so og:image stays reachable on the exact shared origin.
+      const baseUrl =
+        !isLocalHost && isSafeHostname(rawHost)
+          ? `${proto}://${rawHost}`
+          : configuredAppUrl || "https://innovationdemocratie.org";
       const safePath = req.originalUrl && req.originalUrl.startsWith("/") ? req.originalUrl : "/";
 
-      const ogJpgUrl = escapeHtmlAttr(`${baseUrl}/og-image.jpg`);
-      const ogPngUrl = escapeHtmlAttr(`${baseUrl}/og-image.png`);
-      const ogSquareUrl = escapeHtmlAttr(`${baseUrl}/og-square.jpg`);
+      const ogSquarePngUrl = escapeHtmlAttr(`${baseUrl}/og-square.png`);
       const appUrl = escapeHtmlAttr(`${baseUrl}${safePath}`);
       const safeBaseUrl = escapeHtmlAttr(baseUrl);
 
@@ -891,40 +903,32 @@ async function startServer() {
   <meta property="og:url" content="${appUrl}">
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
-  <meta property="og:image" content="${ogJpgUrl}">
-  <meta property="og:image:secure_url" content="${ogJpgUrl}">
-  <meta property="og:image:type" content="image/jpeg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${imageAlt}">
-  <meta property="og:image" content="${ogPngUrl}">
-  <meta property="og:image:secure_url" content="${ogPngUrl}">
+  <meta property="og:image" content="${ogSquarePngUrl}">
+  <meta property="og:image:url" content="${ogSquarePngUrl}">
+  <meta property="og:image:secure_url" content="${ogSquarePngUrl}">
   <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${imageAlt}">
-  <meta property="og:image" content="${ogSquareUrl}">
-  <meta property="og:image:secure_url" content="${ogSquareUrl}">
-  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:width" content="800">
   <meta property="og:image:height" content="800">
-  <meta property="og:image:alt" content="Logo Innovation Foundation for Democracy">
-  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image:alt" content="${imageAlt}">
+  <meta itemprop="name" content="${title}">
+  <meta itemprop="description" content="${description}">
+  <meta itemprop="image" content="${ogSquarePngUrl}">
+  <meta name="twitter:card" content="summary">
   <meta name="twitter:site" content="@IFD_Democracy">
   <meta name="twitter:title" content="${title}">
   <meta name="twitter:description" content="${description}">
-  <meta name="twitter:image" content="${ogJpgUrl}">
+  <meta name="twitter:image" content="${ogSquarePngUrl}">
   <meta name="twitter:image:alt" content="${imageAlt}">
-  <link rel="image_src" href="${ogJpgUrl}">
+  <link rel="image_src" href="${ogSquarePngUrl}">
   <link rel="icon" type="image/svg+xml" href="${safeBaseUrl}/icon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="${safeBaseUrl}/favicon-32x32.png">
   <link rel="apple-touch-icon" href="${safeBaseUrl}/apple-touch-icon.png">
 </head>
 <body style="background:#141814;color:#ffffff;font-family:sans-serif;padding:30px;text-align:center;">
-  <div style="max-width:640px;margin:0 auto;">
+  <div style="max-width:600px;margin:0 auto;">
     <h1 style="color:#ffffff;margin-bottom:10px;">Innovation Foundation for Democracy</h1>
     <p style="color:#e2e8f0;font-size:15px;line-height:1.5;">${description}</p>
-    <img src="${ogJpgUrl}" alt="${imageAlt}" width="1200" height="630" style="max-width:100%;height:auto;border-radius:12px;margin:20px 0;">
+    <img src="${ogSquarePngUrl}" alt="${imageAlt}" width="800" height="800" style="max-width:360px;width:100%;height:auto;border-radius:12px;margin:20px auto;display:block;">
     <div>
       <a href="${appUrl}" style="display:inline-block;background:#2E5B1A;color:#ffffff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;font-size:14px;">Visiter Innovation Foundation for Democracy</a>
     </div>
